@@ -1,0 +1,43 @@
+[package]
+name = "bannercalc"
+version = "1.0.0"
+description = "BannerCalc - kalkulator harga banner untuk percetakan"
+authors = ["BannerCalc"]
+edition = "2024"
+# sqlx 0.9 membutuhkan Rust 1.94 atau lebih baru.
+rust-version = "1.94"
+
+[lib]
+# Akhiran `_lib` mencegah bentrok nama file lib/bin di Windows (cargo#8519).
+name = "bannercalc_lib"
+# Desktop saja. Build Android/iOS butuh tambahan "staticlib" dan "cdylib".
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.1", features = [] }
+tauri-plugin-log = "2.10.2"
+log = "0.4"
+# Uang & panjang. Tanpa fitur serde: nilai dikirim ke frontend sebagai string kanonik (ADR-13).
+rust_decimal = { version = "1.43", default-features = false, features = ["std"] }
+# Export laporan (Phase 8): Excel, dan dialog "Simpan sebagai" yang dibuka dari Rust.
+rust_xlsxwriter = { version = "0.106", default-features = false, features = ["rust_decimal"] }
+tauri-plugin-dialog = "2.9"
+serde = { version = "1", features = ["derive"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite-bundled", "migrate", "macros"] }
+thiserror = "2"
+
+[dev-dependencies]
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt"] }
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
